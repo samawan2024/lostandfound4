@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lost & Found</title>
+  <style>
+    body { font-family: Arial; background: #f0f8ff; margin:0; padding:0; color:#333; }
+    header { background:#1e90ff; color:white; text-align:center; padding:1em; }
+    .item { border:1px solid #ddd; margin:10px; padding:10px; background:white; border-radius:8px; box-shadow:0 0 10px rgba(0,0,0,0.1);}
+    .item img { max-width:100%; border-radius:8px; }
+    .claim-button { display:inline-block; background:#32cd32; color:white; padding:10px 20px; text-decoration:none; border-radius:5px; margin-top:10px; text-align:center;}
+    .claim-button:hover { background:#228b22; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Lost & Found</h1>
+    <p>Items found on campus</p>
+  </header>
+
+  <div id="items-container"></div>
+
+  <!-- PapaParse Library -->
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+
+  <script>
+    const sheetUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQzVAX5LQUThAu9iZqUhOOg_qrtQqm9QNiuKswkhIhh3D1mj0VLdszy58IezAStp2dTMauciFxjEVJe/pub?output=csv';
+
+    fetch(sheetUrl)
+      .then(res => res.text())
+      .then(csvText => {
+        const results = Papa.parse(csvText, { header: true, skipEmptyLines: true });
+        const data = results.data;
+        const container = document.getElementById('items-container');
+
+        data.forEach(row => {
+          if (!row['Item Name'] || !row['Image URL']) return;
+
+          const itemDiv = document.createElement('div');
+          itemDiv.classList.add('item');
+          itemDiv.innerHTML = `
+            <h2>${row['Item Name']}</h2>
+            <p><strong>Date Found:</strong> ${row['Date Found']}</p>
+            <p><strong>Location:</strong> ${row['Location']}</p>
+            <p><strong>Description:</strong> ${row['Description']}</p>
+            <img src="${row['Image URL']}" alt="${row['Item Name']}">
+            <a href="mailto:school@example.com?subject=Claiming ${encodeURIComponent(row['Item Name'])}" class="claim-button">Visit school to claim</a>
+          `;
+          container.appendChild(itemDiv);
+        });
+      })
+      .catch(err => console.error('Error fetching CSV:', err));
+  </script>
+</body>
+</html>
